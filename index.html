@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PJSA App</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+    body { background: #111; color: white; padding: 20px; }
+    .container { max-width: 400px; margin: 0 auto; }
+    h1 { text-align: center; color: #25D366; margin-bottom: 20px; }
+    input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: none; font-size: 16px; }
+    button { background: #25D366; color: white; font-weight: bold; cursor: pointer; }
+    #posts { margin-top: 20px; }
+    .post { background: #222; padding: 15px; border-radius: 8px; margin-bottom: 10px; word-wrap: break-word; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>PJSA App 🚀</h1>
+    <input type="text" id="messageInput" placeholder="Kuch likho bhai...">
+    <button onclick="sendMessage()">Post Karo</button>
+    <div id="posts"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDYx4J91emnIUEjd9atbgBYI_L56cAeXM4",
+      authDomain: "pjsa-app-37a0a.firebaseapp.com",
+      databaseURL: "https://pjsa-app-37a0a-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "pjsa-app-37a0a",
+      storageBucket: "pjsa-app-37a0a.firebasestorage.app",
+      messagingSenderId: "397051686564",
+      appId: "1:397051686564:web:330a296473c63f339e8031"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    window.sendMessage = function() {
+      const msg = document.getElementById('messageInput').value;
+      if(msg.trim() === '') return;
+      push(ref(db, 'posts'), {
+        text: msg,
+        time: Date.now()
+      });
+      document.getElementById('messageInput').value = '';
+    }
+
+    const postsRef = ref(db, 'posts');
+    onValue(postsRef, (snapshot) => {
+      const postsDiv = document.getElementById('posts');
+      postsDiv.innerHTML = '';
+      const data = snapshot.val();
+      if(data) {
+        Object.values(data).reverse().forEach(post => {
+          postsDiv.innerHTML += `<div class="post">${post.text}</div>`;
+        });
+      }
+    });
+  </script>
+</body>
+</html>
